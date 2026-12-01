@@ -28,3 +28,14 @@ export {
   type UseCosSyncOptions,
 } from "./useCosSync";
 export { CosSyncPanel, type CosSyncPanelProps } from "./CosSyncPanel";
+export {
+  UpdatePrompt,
+  useAppUpdate,
+  type AppUpdateController,
+  type UpdateApi,
+  type UpdateInfo,
+  type UpdatePhase,
+  type UpdateProgress,
+  type UpdatePromptProps,
+  type UseAppUpdateOptions,
+} from "./UpdatePrompt";

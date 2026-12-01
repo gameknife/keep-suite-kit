@@ -1,5 +1,6 @@
 pub mod opener;
 pub mod portable;
+pub mod updater;
 pub mod window;
 
 pub use opener::open_external_url;

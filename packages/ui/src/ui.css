@@ -467,3 +467,140 @@
   padding: 4px;
   flex-shrink: 0;
 }
+
+/* ---------- UpdatePrompt ---------- */
+.ks-update-card {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  width: 320px;
+  max-width: calc(100vw - 40px);
+  padding: 14px 14px 12px;
+  border-radius: var(--ks-r-card, 14px);
+  border: 1px solid var(--ks-border);
+  background: var(--ks-sheet-bg, var(--ks-surface));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--ks-shadow-modal);
+  color: var(--ks-text);
+  animation: ks-update-in 0.28s ease-out;
+}
+
+@keyframes ks-update-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.ks-update-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.ks-update-icon {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ks-accent-soft);
+  color: var(--ks-accent);
+}
+
+.ks-update-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.ks-update-title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.ks-update-sub {
+  font-size: 12px;
+  color: var(--ks-muted);
+  margin-top: 2px;
+}
+
+.ks-update-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ks-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ks-update-link:hover {
+  text-decoration: underline;
+}
+
+.ks-update-close {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ks-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ks-update-close:hover {
+  background: var(--ks-surface-hover);
+  color: var(--ks-text);
+}
+
+.ks-update-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ks-update-progress {
+  margin-top: 12px;
+}
+
+.ks-update-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--ks-hairline, var(--ks-border));
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.ks-update-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ks-accent);
+  transition: width 0.2s ease;
+}
+
+.ks-update-bar span.is-indeterminate {
+  animation: ks-update-slide 1.2s ease-in-out infinite;
+}
+
+@keyframes ks-update-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+.ks-update-error {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: var(--ks-r-control, 8px);
+  background: var(--ks-warn-bg);
+  color: var(--ks-warn-text);
+  font-size: 12px;
+  line-height: 1.5;
+}
