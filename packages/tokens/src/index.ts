@@ -1,0 +1,85 @@
+export type ThemeMode = "system" | "light" | "dark";
+export type ResolvedTheme = "light" | "dark";
+export type SuitePalette = "cobalt" | "emerald" | "sage" | "warm";
+
+export interface SuitePaletteOption {
+  id: SuitePalette;
+  label: string;
+  description: string;
+  swatch: string;
+}
+
+export const SUITE_PALETTE_OPTIONS: SuitePaletteOption[] = [
+  { id: "cobalt", label: "极光蓝调", description: "知序默认 · 清透冰川与深空靛蓝", swatch: "#4f46e5" },
+  { id: "emerald", label: "翡翠私行", description: "知衡默认 · 清雅翠玉层次", swatch: "#0d9488" },
+  { id: "sage", label: "森系苔绿", description: "知律默认 · 温和有机呼吸感", swatch: "#3d7a55" },
+  { id: "warm", label: "晨曦暖金", description: "燕麦纸白与香槟暖金", swatch: "#b45309" },
+];
+
+export interface SuiteAppearance {
+  themeMode: ThemeMode;
+  palette: SuitePalette;
+}
+
+export function resolveThemeMode(mode: ThemeMode): ResolvedTheme {
+  if (mode === "light" || mode === "dark") return mode;
+  if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  return "light";
+}
+
+export function applySuiteAppearance(
+  appearance: SuiteAppearance,
+  target: HTMLElement = document.documentElement,
+): ResolvedTheme {
+  const resolved = resolveThemeMode(appearance.themeMode);
+  target.dataset.ksTheme = resolved;
+  target.dataset.ksPalette = appearance.palette;
+  target.style.colorScheme = resolved;
+  return resolved;
+}
+
+export function loadSuiteAppearance(
+  storageKey: string,
+  defaultPalette: SuitePalette,
+  defaultThemeMode: ThemeMode = "system",
+): SuiteAppearance {
+  try {
+    const raw = window.localStorage.getItem(storageKey);
+    if (!raw) return { themeMode: defaultThemeMode, palette: defaultPalette };
+    const parsed = JSON.parse(raw) as Partial<SuiteAppearance>;
+    const themeMode: ThemeMode =
+      parsed.themeMode === "light" || parsed.themeMode === "dark" || parsed.themeMode === "system"
+        ? parsed.themeMode
+        : defaultThemeMode;
+    const palette: SuitePalette =
+      parsed.palette === "cobalt" ||
+      parsed.palette === "emerald" ||
+      parsed.palette === "sage" ||
+      parsed.palette === "warm"
+        ? parsed.palette
+        : defaultPalette;
+    return { themeMode, palette };
+  } catch {
+    return { themeMode: defaultThemeMode, palette: defaultPalette };
+  }
+}
+
+export function saveSuiteAppearance(storageKey: string, appearance: SuiteAppearance): void {
+  try {
+    window.localStorage.setItem(storageKey, JSON.stringify(appearance));
+  } catch {
+    // ignore storage quota / private mode failures
+  }
+}
+
+export function watchSystemTheme(onChange: (resolved: ResolvedTheme) => void): () => void {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return () => {};
+  }
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  const handler = (ev: MediaQueryListEvent) => onChange(ev.matches ? "dark" : "light");
+  mq.addEventListener("change", handler);
+  return () => mq.removeEventListener("change", handler);
+}

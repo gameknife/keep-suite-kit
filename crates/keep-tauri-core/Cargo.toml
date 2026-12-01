@@ -1,0 +1,11 @@
+[package]
+name = "keep-tauri-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+tauri = { version = "2", features = [] }
+url = "2"
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+open = "5"

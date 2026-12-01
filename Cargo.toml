@@ -1,0 +1,12 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/keep-sync-cos",
+    "crates/keep-tauri-core",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["gameknife"]
+license = "MIT"
