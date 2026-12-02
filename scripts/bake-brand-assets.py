@@ -9,7 +9,7 @@ Wordmark typography is outlined into SVG paths (no runtime font dependency):
   - Chinese: Noto Serif SC SemiBold (weight ~620-660)
   - English: Inter Medium (fallback: Segoe UI / Arial)
 
-Usage: python scripts/bake-brand-assets.py [--wordmarks-only]
+Usage: python scripts/bake-brand-assets.py [--wordmarks-only] [--app keepdesk|keepwise|keeppace]
 """
 
 import json
@@ -80,6 +80,43 @@ def load_en_font(size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(EN_FONT_PATH, size)
 
 
+def _arc(cx: float, cy: float, r: float, a0: float, a1: float, n: int = 48) -> list[tuple[float, float]]:
+    return [
+        (cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n)))
+        for i in range(n + 1)
+    ]
+
+
+# 知衡 KeepWise「支点天平」：24 网格，与 packages/ui BrandLockup 的 SVG 字形一一对应
+# ("s", pts) 描边折线；("fs", pts) 填充并描边的闭合形（秤盘）
+KEEPWISE_GLYPH = [
+    ("s", [(3.0, 5.4), (21.0, 5.4)]),
+    ("s", [(12.0, 5.4), (12.0, 8.4)]),
+    ("s", [(12.0, 8.4), (8.4, 18.8), (15.6, 18.8), (12.0, 8.4)]),
+    ("s", [(2.0, 11.8), (4.6, 5.4), (7.2, 11.8)]),
+    ("s", [(16.8, 11.8), (19.4, 5.4), (22.0, 11.8)]),
+    ("fs", _arc(4.6, 11.8, 2.6, 0, 180)),
+    ("fs", _arc(19.4, 11.8, 2.6, 0, 180)),
+]
+
+
+def draw_stroke_glyph(
+    draw: ImageDraw.ImageDraw, prims: list, x0: float, y0: float, box: float, stroke_units: float, fill
+) -> None:
+    """Rasterize a 24-grid line glyph with round caps & joins (SVG stroke-linecap/linejoin=round)."""
+    k = box / 24.0
+    w = stroke_units * k
+    r = w / 2.0
+    for kind, pts in prims:
+        pts = [(x0 + x * k, y0 + y * k) for x, y in pts]
+        if kind == "fs":
+            draw.polygon(pts, fill=fill)
+            pts = pts + [pts[0]]
+        draw.line(pts, fill=fill, width=max(1, int(round(w))))
+        for cx, cy in pts:
+            draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=fill)
+
+
 def draw_squircle_icon(app_id: str, size: int, g1: tuple[int, int, int], g2: tuple[int, int, int]) -> Image.Image:
     ss = size * 2  # 2x supersampling
     img = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
@@ -111,7 +148,6 @@ def draw_squircle_icon(app_id: str, size: int, g1: tuple[int, int, int], g2: tup
     pad = int(ss * 0.21)
     inner = ss - 2 * pad
     white = (255, 255, 255, 248)
-    white_soft = (255, 255, 255, 224)
 
     if app_id == "keepdesk":
         gap = max(2, int(inner * 0.13))
@@ -129,16 +165,8 @@ def draw_squircle_icon(app_id: str, size: int, g1: tuple[int, int, int], g2: tup
             width=sw,
         )
     elif app_id == "keepwise":
-        bar_w = int(inner * 0.23)
-        bar_r = max(2, int(bar_w * 0.32))
-        x0 = pad + int(inner * 0.06)
-        draw.rounded_rectangle([x0, pad, x0 + bar_w, ss - pad], radius=bar_r, fill=white)
-        mx = x0 + bar_w + int(inner * 0.09)
-        my = ss // 2
-        rx = ss - pad - int(inner * 0.04)
-        arm = int(inner * 0.22)
-        draw.polygon([(mx, my), (rx - arm, pad), (rx, pad), (mx + arm, my)], fill=white_soft)
-        draw.polygon([(mx, my), (mx + arm, my), (rx, ss - pad), (rx - arm, ss - pad)], fill=white)
+        # 描边 2.3/24 ≈ KeepDesk 烘焙线宽 (0.056 × 画布)
+        draw_stroke_glyph(draw, KEEPWISE_GLYPH, pad, pad, inner, 2.3, white)
     else:
         pts = [
             (0.02, 0.54),
@@ -311,6 +339,8 @@ def bake_tauri_and_android_icons(app_id: str, master_1024: Image.Image) -> None:
         format="ICO",
         sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)],
     )
+    # macOS .icns（Pillow 由 1024 母版逐级缩放 16–1024）
+    master_1024.save(tauri_dir / "icon.icns", format="ICNS")
 
     # Android mipmaps (KeepWise & KeepPace)
     if app_id in ("keepwise", "keeppace"):
@@ -354,8 +384,17 @@ def main() -> None:
             print(f"  {k}: {v['file']} ({v['bytes']} bytes)")
         return
 
+    # --app <id>：只重烘单个应用的图标，其余应用的清单条目保留
+    only = sys.argv[sys.argv.index("--app") + 1] if "--app" in sys.argv else None
+    if only and only not in {a["id"] for a in APPS}:
+        raise SystemExit(f"unknown app id: {only}")
+    if only and manifest_path.exists():
+        manifest["icons"] = json.loads(manifest_path.read_text(encoding="utf-8")).get("icons", {})
+
     for app in APPS:
         app_id = app["id"]
+        if only and app_id != only:
+            continue
         pal = PALETTES[app["default_palette"]]
 
         for mode in ("light", "dark"):
@@ -366,14 +405,12 @@ def main() -> None:
             manifest["icons"][f"{app_id}_{mode}"] = sq_name
 
         # 3. Master 1024x1024 app icon + Tauri & Android icon sets
-        master = draw_squircle_icon(app_id, 512, pal["light"]["g1"], pal["light"]["g2"]).resize(
-            (1024, 1024), Image.Resampling.LANCZOS
-        )
+        master = draw_squircle_icon(app_id, 1024, pal["light"]["g1"], pal["light"]["g2"])
         master.save(BRAND_ASSETS_DIR / f"appicon_{app_id}.png", optimize=True)
         bake_tauri_and_android_icons(app_id, master)
 
     (BRAND_ASSETS_DIR / "manifest.json").write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"
+        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     print("Baked brand assets successfully:")
     for k, v in manifest["wordmarks"].items():

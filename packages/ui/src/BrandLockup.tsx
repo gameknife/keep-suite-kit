@@ -38,13 +38,18 @@ export function BrandEmblem({ appId, size = 34 }: { appId: KeepAppId; size?: num
           <rect x="13.4" y="13.4" width="7.8" height="7.8" rx="1.8" />
         </svg>
       ) : appId === "keepwise" ? (
-        <svg width={glyphSize} height={glyphSize} viewBox="0 0 24 24" fill="none">
-          <rect x="4.2" y="3.6" width="3.9" height="16.8" rx="1.3" fill="currentColor" />
-          <path
-            d="M9.8 12 17.2 3.6h3.7L13.6 12l7.4 8.4h-3.8L9.8 12Z"
-            fill="currentColor"
-            opacity="0.94"
-          />
+        <svg
+          width={glyphSize}
+          height={glyphSize}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M3 5.4h18M12 5.4v3M12 8.4l-3.6 10.4h7.2ZM2 11.8l2.6-6.4 2.6 6.4M16.8 11.8l2.6-6.4 2.6 6.4" />
+          <path d="M2 11.8a2.6 2.6 0 0 0 5.2 0ZM16.8 11.8a2.6 2.6 0 0 0 5.2 0Z" fill="currentColor" />
         </svg>
       ) : (
         <svg
