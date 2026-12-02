@@ -83,3 +83,22 @@ export function watchSystemTheme(onChange: (resolved: ResolvedTheme) => void): (
   mq.addEventListener("change", handler);
   return () => mq.removeEventListener("change", handler);
 }
+
+/** Family name of the bundled serif that tokens.css registers with @font-face. */
+export const KEEP_SERIF_FAMILY = "Keep Serif";
+
+/**
+ * Resolves once the bundled serif has downloaded, so canvas drawing (share posters) can
+ * use it; CSS only fetches the font on first use. Never rejects: on failure canvas text
+ * falls back to the next family in the stack.
+ */
+export function loadKeepSerif(): Promise<void> {
+  if (typeof document === "undefined" || !document.fonts) return Promise.resolve();
+  return Promise.all([
+    document.fonts.load(`300 32px "${KEEP_SERIF_FAMILY}"`),
+    document.fonts.load(`600 32px "${KEEP_SERIF_FAMILY}"`),
+  ]).then(
+    () => undefined,
+    () => undefined,
+  );
+}
