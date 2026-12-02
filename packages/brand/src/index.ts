@@ -1,9 +1,9 @@
-import keepdeskLight from "../assets/wordmark_keepdesk_light.png";
-import keepdeskDark from "../assets/wordmark_keepdesk_dark.png";
-import keepwiseLight from "../assets/wordmark_keepwise_light.png";
-import keepwiseDark from "../assets/wordmark_keepwise_dark.png";
-import keeppaceLight from "../assets/wordmark_keeppace_light.png";
-import keeppaceDark from "../assets/wordmark_keeppace_dark.png";
+import keepdeskLight from "../assets/wordmark_keepdesk_light.svg";
+import keepdeskDark from "../assets/wordmark_keepdesk_dark.svg";
+import keepwiseLight from "../assets/wordmark_keepwise_light.svg";
+import keepwiseDark from "../assets/wordmark_keepwise_dark.svg";
+import keeppaceLight from "../assets/wordmark_keeppace_light.svg";
+import keeppaceDark from "../assets/wordmark_keeppace_dark.svg";
 
 export type KeepAppId = "keepdesk" | "keepwise" | "keeppace";
 export type SuitePaletteId = "cobalt" | "emerald" | "sage" | "warm";

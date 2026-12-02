@@ -3,52 +3,28 @@
   "en_font": "C:\\Users\\kaimi\\AppData\\Local\\Microsoft\\Windows\\Fonts\\Inter-Medium.ttf",
   "wordmarks": {
     "keepdesk_light": {
-      "file": "wordmark_keepdesk_light.png",
-      "size": [
-        164,
-        114
-      ],
-      "bytes": 4673
+      "file": "wordmark_keepdesk_light.svg",
+      "bytes": 6903
     },
     "keepdesk_dark": {
-      "file": "wordmark_keepdesk_dark.png",
-      "size": [
-        164,
-        114
-      ],
-      "bytes": 4671
+      "file": "wordmark_keepdesk_dark.svg",
+      "bytes": 6922
     },
     "keepwise_light": {
-      "file": "wordmark_keepwise_light.png",
-      "size": [
-        162,
-        114
-      ],
-      "bytes": 5331
+      "file": "wordmark_keepwise_light.svg",
+      "bytes": 7851
     },
     "keepwise_dark": {
-      "file": "wordmark_keepwise_dark.png",
-      "size": [
-        162,
-        114
-      ],
-      "bytes": 5353
+      "file": "wordmark_keepwise_dark.svg",
+      "bytes": 7876
     },
     "keeppace_light": {
-      "file": "wordmark_keeppace_light.png",
-      "size": [
-        162,
-        114
-      ],
-      "bytes": 4487
+      "file": "wordmark_keeppace_light.svg",
+      "bytes": 7307
     },
     "keeppace_dark": {
-      "file": "wordmark_keeppace_dark.png",
-      "size": [
-        162,
-        114
-      ],
-      "bytes": 4468
+      "file": "wordmark_keeppace_dark.svg",
+      "bytes": 7317
     }
   },
   "icons": {

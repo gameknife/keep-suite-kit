@@ -1,13 +1,15 @@
 """
-Bake static @3x Retina brand wordmarks, squircle emblems, master 1024px app icons,
+Bake vector (SVG) brand wordmarks, squircle emblems, master 1024px app icons,
 Windows .ico bundles, Tauri icon sets, and Android mipmaps for 知系 · Keep Suite:
   - 知序 KeepDesk  (Default: Cobalt Blue)
   - 知衡 KeepWise  (Default: Emerald Private-Bank Green)
   - 知律 KeepPace  (Default: Sage Botanical Green)
 
-Typography baked into static PNG pixels:
-  - Chinese: Noto Serif SC SemiBold (weight ~650-660)
+Wordmark typography is outlined into SVG paths (no runtime font dependency):
+  - Chinese: Noto Serif SC SemiBold (weight ~620-660)
   - English: Inter Medium (fallback: Segoe UI / Arial)
+
+Usage: python scripts/bake-brand-assets.py [--wordmarks-only]
 """
 
 import json
@@ -192,6 +194,90 @@ def draw_wordmark_only(cn_text: str, en_text: str, mode: str, scale: int = 3) ->
     return img
 
 
+WORDMARK_SCALE = 3
+
+
+def _hex(rgb: tuple[int, ...]) -> str:
+    return "#{:02x}{:02x}{:02x}".format(*rgb[:3])
+
+
+def _num(v: float) -> str:
+    s = f"{v:.2f}".rstrip("0").rstrip(".")
+    return "0" if s in ("", "-0") else s
+
+
+def _glyph_paths(font_path: str, text: str, origins: list[int], baseline: float, px_size: int, location=None) -> str:
+    """Outline each character at its Pillow pen origin and return one SVG path `d` string (1x units)."""
+    from fontTools.pens.svgPathPen import SVGPathPen
+    from fontTools.pens.transformPen import TransformPen
+    from fontTools.ttLib import TTFont
+
+    font = TTFont(font_path, lazy=True)
+    glyph_set = font.getGlyphSet(location=location) if location else font.getGlyphSet()
+    cmap = font.getBestCmap()
+    k = px_size / font["head"].unitsPerEm / WORDMARK_SCALE
+    parts = []
+    for ch, ox in zip(text, origins):
+        pen = SVGPathPen(glyph_set, ntos=_num)
+        glyph_set[cmap[ord(ch)]].draw(TransformPen(pen, (k, 0, 0, -k, ox / WORDMARK_SCALE, baseline / WORDMARK_SCALE)))
+        parts.append(pen.getCommands())
+    return "".join(parts)
+
+
+def draw_wordmark_svg(cn_text: str, en_text: str, mode: str) -> str:
+    """Vector twin of draw_wordmark_only: same pen positions, glyphs converted to outlines.
+
+    Layout (origins, baselines, crop width) is measured with Pillow exactly as the raster bake did,
+    so the SVG drops in at the same 1x size (height 38) with no font dependency at runtime.
+    """
+    scale = WORDMARK_SCALE
+    weight = 660 if mode == "light" else 620
+    f_cn = load_cn_font(int(19.5 * scale), weight=weight)
+    f_en = load_en_font(int(10.0 * scale))
+    probe = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+
+    def origins(text: str, font: ImageFont.FreeTypeFont, y: int, gap: float) -> list[int]:
+        out, cur = [], 2 * scale
+        for ch in text:
+            out.append(cur)
+            cur = probe.textbbox((cur, y), ch, font=font)[2] + int(gap * scale)
+        return out
+
+    cn_y, en_y = int(1.0 * scale), int(23.5 * scale)
+    cn_d = _glyph_paths(
+        CN_FONT_PATH, cn_text, origins(cn_text, f_cn, cn_y, 1.4), cn_y + f_cn.getmetrics()[0], int(19.5 * scale),
+        location={"wght": weight},
+    )
+    en_d = _glyph_paths(
+        EN_FONT_PATH, en_text, origins(en_text, f_en, en_y, 0.45), en_y + f_en.getmetrics()[0], int(10.0 * scale)
+    )
+
+    width = draw_wordmark_only(cn_text, en_text, mode, scale=scale).size[0] / scale
+    height = 38
+    cn_color = (15, 23, 42) if mode == "light" else (241, 245, 249)
+    en_color, en_alpha = ((100, 116, 139), 242) if mode == "light" else ((148, 163, 184), 238)
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{_num(width)}" height="{height}" '
+        f'viewBox="0 0 {_num(width)} {height}" role="img" aria-label="{cn_text} {en_text}">'
+        f'<path fill="{_hex(cn_color)}" d="{cn_d}"/>'
+        f'<path fill="{_hex(en_color)}" fill-opacity="{_num(en_alpha / 255)}" d="{en_d}"/>'
+        "</svg>\n"
+    )
+
+
+def bake_wordmarks(manifest: dict) -> None:
+    """Write wordmark_<app>_<mode>.svg and drop the superseded raster wordmarks."""
+    for app in APPS:
+        for mode in ("light", "dark"):
+            fname = f"wordmark_{app['id']}_{mode}.svg"
+            out_path = BRAND_ASSETS_DIR / fname
+            out_path.write_text(draw_wordmark_svg(app["cn"], app["en"], mode), encoding="utf-8", newline="\n")
+            legacy_png = BRAND_ASSETS_DIR / f"wordmark_{app['id']}_{mode}.png"
+            if legacy_png.exists():
+                legacy_png.unlink()
+            manifest["wordmarks"][f"{app['id']}_{mode}"] = {"file": fname, "bytes": out_path.stat().st_size}
+
+
 def bake_tauri_and_android_icons(app_id: str, master_1024: Image.Image) -> None:
     app_dir = ICONS_OUT_DIR / app_id
     tauri_dir = app_dir / "tauri"
@@ -249,27 +335,30 @@ def bake_tauri_and_android_icons(app_id: str, master_1024: Image.Image) -> None:
 
 
 def main() -> None:
+    import sys
+
     BRAND_ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     ICONS_OUT_DIR.mkdir(parents=True, exist_ok=True)
 
+    manifest_path = BRAND_ASSETS_DIR / "manifest.json"
     manifest = {"cn_font": CN_FONT_PATH, "en_font": EN_FONT_PATH, "wordmarks": {}, "icons": {}}
+
+    # 1. Vector wordmarks (light & dark), glyphs outlined from Noto Serif SC + Inter
+    bake_wordmarks(manifest)
+
+    if "--wordmarks-only" in sys.argv:
+        if manifest_path.exists():
+            manifest["icons"] = json.loads(manifest_path.read_text(encoding="utf-8")).get("icons", {})
+        manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        for k, v in manifest["wordmarks"].items():
+            print(f"  {k}: {v['file']} ({v['bytes']} bytes)")
+        return
 
     for app in APPS:
         app_id = app["id"]
         pal = PALETTES[app["default_palette"]]
 
-        # 1. Compact @3x static transparent PNG wordmarks (light & dark)
         for mode in ("light", "dark"):
-            wm = draw_wordmark_only(app["cn"], app["en"], mode, scale=3)
-            fname = f"wordmark_{app_id}_{mode}.png"
-            out_path = BRAND_ASSETS_DIR / fname
-            wm.save(out_path, optimize=True)
-            manifest["wordmarks"][f"{app_id}_{mode}"] = {
-                "file": fname,
-                "size": list(wm.size),
-                "bytes": out_path.stat().st_size,
-            }
-
             # 2. Squircle icon @3x for README / about dialogs
             sq = draw_squircle_icon(app_id, 128, pal[mode]["g1"], pal[mode]["g2"])
             sq_name = f"icon_{app_id}_{mode}.png"
@@ -288,7 +377,7 @@ def main() -> None:
     )
     print("Baked brand assets successfully:")
     for k, v in manifest["wordmarks"].items():
-        print(f"  {k}: {v['file']} ({v['size'][0]}x{v['size'][1]}, {v['bytes']} bytes)")
+        print(f"  {k}: {v['file']} ({v['bytes']} bytes)")
 
 
 if __name__ == "__main__":
