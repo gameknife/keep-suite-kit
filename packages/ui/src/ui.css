@@ -351,8 +351,8 @@
 .ks-input {
   height: 36px;
   padding: 0 11px;
-  border-radius: var(--ks-r-control, 8px);
-  border: 1px solid var(--ks-border-strong);
+  border-radius: var(--ks-r-control, 10px);
+  border: 1px solid var(--ks-border);
   background: var(--ks-input);
   color: var(--ks-text);
   font-size: 12.5px;
@@ -370,8 +370,8 @@
 .ks-textarea {
   min-height: 74px;
   padding: 8px 11px;
-  border-radius: var(--ks-r-control, 8px);
-  border: 1px solid var(--ks-border-strong);
+  border-radius: var(--ks-r-control, 10px);
+  border: 1px solid var(--ks-border);
   background: var(--ks-input);
   color: var(--ks-text);
   font-size: 12px;
@@ -384,13 +384,13 @@
 
 .ks-btn {
   height: 34px;
-  padding: 0 13px;
-  border-radius: var(--ks-r-control, 8px);
-  border: 1px solid var(--ks-border-strong);
+  padding: 0 14px;
+  border-radius: var(--ks-r-control, 10px);
+  border: 1px solid var(--ks-border);
   background: var(--ks-surface);
   color: var(--ks-text);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 500;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -411,7 +411,7 @@
 .ks-btn-primary {
   border-color: transparent;
   background: var(--ks-cta-bg);
-  color: #ffffff;
+  color: var(--ks-on-accent, #ffffff);
   box-shadow: var(--ks-cta-shadow);
 }
 
@@ -444,9 +444,8 @@
 
 .ks-seg-btn.is-active {
   background: var(--ks-segmented-active);
-  color: var(--ks-text);
+  color: var(--ks-accent-text);
   font-weight: 600;
-  box-shadow: var(--ks-shadow-pill);
 }
 
 .ks-qr-box {
@@ -603,4 +602,151 @@
   color: var(--ks-warn-text);
   font-size: 12px;
   line-height: 1.5;
+}
+
+/* =============================================================================
+   森系手记 · shared paper voice
+   Serif titles and light numerals, and the cover plate (CoverPlate) with the fern and
+   twig sprigs the share posters carry. `.is-compact` is the phone / tight-window form.
+   ============================================================================= */
+.ks-serif {
+  font-family: var(--ks-font-serif);
+}
+
+.ks-eyebrow {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: var(--ks-muted);
+}
+
+.ks-title {
+  margin: 0;
+  font-family: var(--ks-font-serif);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  color: var(--ks-text);
+}
+
+.ks-figure {
+  font-family: var(--ks-font-serif);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0.01em;
+  color: var(--ks-text);
+}
+
+.ks-cover {
+  position: relative;
+  overflow: hidden;
+  min-height: 188px;
+  padding: 30px 34px 32px;
+  border-radius: var(--ks-r-cover, 18px);
+  background: var(--ks-plate);
+  color: var(--ks-text);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.ks-cover > :not(.ks-cover-art) {
+  position: relative;
+}
+
+.ks-cover-art {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.ks-cover-fern {
+  right: 0;
+  bottom: 0;
+}
+
+.ks-cover-twig {
+  left: 62%;
+  top: 0;
+}
+
+.ks-cover-copy {
+  min-width: 0;
+  max-width: 660px;
+}
+
+.ks-cover-lead {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  align-self: center;
+}
+
+/* With a lead block the copy sits beside it and the actions keep to the right. */
+.ks-cover-lead + .ks-cover-copy {
+  margin-right: auto;
+}
+
+.ks-cover-eyebrow {
+  font-size: 11.5px;
+  letter-spacing: 0.3em;
+  color: var(--ks-accent-text);
+}
+
+.ks-cover-title {
+  margin: 14px 0 0;
+  font-family: var(--ks-font-serif);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  color: var(--ks-text);
+}
+
+.ks-cover-sub {
+  margin: 8px 0 0;
+  font-family: var(--ks-font-serif);
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--ks-text-2);
+}
+
+.ks-cover-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ks-cover-actions .ks-btn {
+  height: 38px;
+  padding: 0 15px;
+  font-size: 13px;
+}
+
+.ks-cover.is-compact {
+  min-height: 0;
+  padding: 18px 18px 20px;
+  border-radius: var(--ks-r-card, 16px);
+  gap: 10px;
+}
+
+.ks-cover.is-compact .ks-cover-eyebrow {
+  font-size: 10.5px;
+}
+
+.ks-cover.is-compact .ks-cover-title {
+  margin-top: 10px;
+  font-size: 21px;
+  line-height: 1.5;
+}
+
+.ks-cover.is-compact .ks-cover-sub {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.7;
 }

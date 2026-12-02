@@ -27,6 +27,14 @@ export {
   type CosSyncStatus,
   type UseCosSyncOptions,
 } from "./useCosSync";
+export {
+  CoverPlate,
+  CoverSprigs,
+  chineseDateLabel,
+  chineseNumber,
+  sprigPath,
+  type CoverPlateProps,
+} from "./PaperCover";
 export { CosSyncPanel, type CosSyncPanelProps } from "./CosSyncPanel";
 export {
   UpdatePrompt,
