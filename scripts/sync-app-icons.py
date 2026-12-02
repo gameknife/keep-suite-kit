@@ -1,9 +1,9 @@
 """
 Sync generated Tauri desktop icons & Android mipmaps from keep-suite-kit/generated-icons/
 into the three independent sibling repositories:
-  - ../personal-dashboard (知序 KeepDesk)
+  - ../KeepDesk (知序 KeepDesk)
   - ../KeepWise/apps/keepwise-tauri (知衡 KeepWise)
-  - ../PersonalHealth (知律 KeepPace)
+  - ../KeepPace (知律 KeepPace)
 """
 
 import shutil
@@ -15,15 +15,15 @@ ICONS_SRC = KIT_ROOT / "generated-icons"
 
 TARGETS = {
     "keepdesk": {
-        "tauri": GITHUB_ROOT / "personal-dashboard" / "src-tauri" / "icons",
+        "tauri": GITHUB_ROOT / "KeepDesk" / "src-tauri" / "icons",
     },
     "keepwise": {
         "tauri": GITHUB_ROOT / "KeepWise" / "apps" / "keepwise-tauri" / "src-tauri" / "icons",
         "android": GITHUB_ROOT / "KeepWise" / "apps" / "keepwise-tauri" / "src-tauri" / "gen" / "android" / "app" / "src" / "main" / "res",
     },
     "keeppace": {
-        "tauri": GITHUB_ROOT / "PersonalHealth" / "src-tauri" / "icons",
-        "android": GITHUB_ROOT / "PersonalHealth" / "src-tauri" / "gen" / "android" / "app" / "src" / "main" / "res",
+        "tauri": GITHUB_ROOT / "KeepPace" / "src-tauri" / "icons",
+        "android": GITHUB_ROOT / "KeepPace" / "src-tauri" / "gen" / "android" / "app" / "src" / "main" / "res",
     },
 }
 

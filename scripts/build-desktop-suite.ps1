@@ -20,17 +20,17 @@ Run-BuildStep "0/3 Build keep-suite-kit packages" $kitRoot "npm run build"
 Run-BuildStep "1/3 Build KeepWise.exe" (Join-Path $ghRoot "KeepWise\apps\keepwise-tauri") `
     "& '.\scripts\build_keepwise_portable.ps1'"
 
-Run-BuildStep "2/3 Build KeepDesk.exe" (Join-Path $ghRoot "personal-dashboard") `
+Run-BuildStep "2/3 Build KeepDesk.exe" (Join-Path $ghRoot "KeepDesk") `
     "& '.\scripts\build-app.ps1'"
 
-Run-BuildStep "3/3 Build KeepPace.exe" (Join-Path $ghRoot "PersonalHealth") `
+Run-BuildStep "3/3 Build KeepPace.exe" (Join-Path $ghRoot "KeepPace") `
     "& '.\scripts\build-app.ps1'"
 
 Write-Host "`n=== Desktop Release Artifacts ===" -ForegroundColor Green
 @(
     (Join-Path $ghRoot "KeepWise\apps\keepwise-tauri\dist-portable\KeepWise.exe"),
-    (Join-Path $ghRoot "personal-dashboard\KeepDesk.exe"),
-    (Join-Path $ghRoot "PersonalHealth\KeepPace.exe")
+    (Join-Path $ghRoot "KeepDesk\KeepDesk.exe"),
+    (Join-Path $ghRoot "KeepPace\KeepPace.exe")
 ) | ForEach-Object {
     if (Test-Path $_) {
         $f = Get-Item $_

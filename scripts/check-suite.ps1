@@ -19,10 +19,10 @@ Run-Step "keep-suite-kit: cargo test" $kitRoot "cargo test"
 Run-Step "KeepWise: frontend build + vitest" (Join-Path $ghRoot "KeepWise\apps\keepwise-tauri") "npm run build; if (`$LASTEXITCODE -eq 0) { npm run test:frontend }"
 Run-Step "KeepWise: cargo test" (Join-Path $ghRoot "KeepWise\apps\keepwise-tauri") "cargo test --manifest-path src-tauri/Cargo.toml"
 
-Run-Step "KeepDesk: frontend build" (Join-Path $ghRoot "personal-dashboard") "npm run build"
-Run-Step "KeepDesk: cargo test" (Join-Path $ghRoot "personal-dashboard") "cargo test --manifest-path src-tauri/Cargo.toml"
+Run-Step "KeepDesk: frontend build" (Join-Path $ghRoot "KeepDesk") "npm run build"
+Run-Step "KeepDesk: cargo test" (Join-Path $ghRoot "KeepDesk") "cargo test --manifest-path src-tauri/Cargo.toml"
 
-Run-Step "KeepPace: frontend build + node tests" (Join-Path $ghRoot "PersonalHealth") "npm run build; if (`$LASTEXITCODE -eq 0) { npm test }"
-Run-Step "KeepPace: cargo test" (Join-Path $ghRoot "PersonalHealth") "cargo test --manifest-path src-tauri/Cargo.toml"
+Run-Step "KeepPace: frontend build + node tests" (Join-Path $ghRoot "KeepPace") "npm run build; if (`$LASTEXITCODE -eq 0) { npm test }"
+Run-Step "KeepPace: cargo test" (Join-Path $ghRoot "KeepPace") "cargo test --manifest-path src-tauri/Cargo.toml"
 
 Write-Host "`nALL KEEP SUITE CHECKS PASSED!" -ForegroundColor Green
