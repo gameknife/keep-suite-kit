@@ -90,6 +90,19 @@ impl ChannelProfile {
             conflict_backup_prefix: "keeppace-conflict",
         }
     }
+
+    /// 知脉 KeepFlow — independent channel for `keepflow.sqlite` (GitHub tokens & raw AI logs excluded).
+    pub const fn keepflow() -> Self {
+        Self {
+            default_prefix: "keepflow-sync",
+            key_salt_prefix: "keepflow-sync-key",
+            share_code_prefix: "kflsync1_",
+            legacy_share_code_prefix: None,
+            snapshot_ext: "kflsnap",
+            legacy_snapshot_name: None,
+            conflict_backup_prefix: "keepflow-conflict",
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -424,7 +437,10 @@ mod workspace;
 #[cfg(test)]
 mod tests;
 
-pub use crypto::{decrypt_share_payload, derive_workspace_sync_key, encrypt_share_payload};
+pub use crypto::{
+    decrypt_blob_bytes, decrypt_share_payload, derive_workspace_sync_key, encrypt_blob_bytes,
+    encrypt_share_payload,
+};
 pub use engine::SyncEngine;
 pub use s3::{now_iso, parse_list_objects_snapshot_entries, xml_first_tag_text};
 pub use signing::encode_rfc3986;

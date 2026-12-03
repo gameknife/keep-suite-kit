@@ -51,6 +51,23 @@ export function BrandEmblem({ appId, size = 34 }: { appId: KeepAppId; size?: num
           <path d="M3 5.4h18M12 5.4v3M12 8.4l-3.6 10.4h7.2ZM2 11.8l2.6-6.4 2.6 6.4M16.8 11.8l2.6-6.4 2.6 6.4" />
           <path d="M2 11.8a2.6 2.6 0 0 0 5.2 0ZM16.8 11.8a2.6 2.6 0 0 0 5.2 0Z" fill="currentColor" />
         </svg>
+      ) : appId === "keepflow" ? (
+        <svg
+          width={glyphSize}
+          height={glyphSize}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="6.6" cy="5.4" r="2.4" />
+          <circle cx="6.6" cy="18.6" r="2.4" />
+          <circle cx="17.4" cy="7.4" r="2.4" />
+          <path d="M6.6 7.8v8.4" />
+          <path d="M17.4 9.8c0 4.6-6.8 2.9-10.8 6.0" />
+        </svg>
       ) : (
         <svg
           width={glyphSize}

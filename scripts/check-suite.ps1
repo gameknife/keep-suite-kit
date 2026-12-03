@@ -25,4 +25,7 @@ Run-Step "KeepDesk: cargo test" (Join-Path $ghRoot "KeepDesk") "cargo test --man
 Run-Step "KeepPace: frontend build + node tests" (Join-Path $ghRoot "KeepPace") "npm run build; if (`$LASTEXITCODE -eq 0) { npm test }"
 Run-Step "KeepPace: cargo test" (Join-Path $ghRoot "KeepPace") "cargo test --manifest-path src-tauri/Cargo.toml"
 
+Run-Step "KeepFlow: frontend build" (Join-Path $ghRoot "KeepFlow") "npm run build"
+Run-Step "KeepFlow: cargo test" (Join-Path $ghRoot "KeepFlow") "cargo test --manifest-path src-tauri/Cargo.toml"
+
 Write-Host "`nALL KEEP SUITE CHECKS PASSED!" -ForegroundColor Green

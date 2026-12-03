@@ -13,7 +13,7 @@ export const SUITE_PALETTE_OPTIONS: SuitePaletteOption[] = [
   { id: "cobalt", label: "极光蓝调", description: "知序默认 · 纸白底与沉静墨蓝", swatch: "#34477e" },
   { id: "emerald", label: "翡翠私行", description: "知衡默认 · 纸白底与深青翠玉", swatch: "#1f5f58" },
   { id: "sage", label: "森系苔绿", description: "知律默认 · 纸白底与森林苔绿", swatch: "#2f5a3e" },
-  { id: "warm", label: "晨曦暖金", description: "燕麦纸白与赭石暖金", swatch: "#8a5526" },
+  { id: "warm", label: "晨曦暖金", description: "知脉默认 · 燕麦纸白与赭石暖金", swatch: "#8a5526" },
 ];
 
 export interface SuiteAppearance {

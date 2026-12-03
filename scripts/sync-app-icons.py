@@ -25,6 +25,9 @@ TARGETS = {
         "tauri": GITHUB_ROOT / "KeepPace" / "src-tauri" / "icons",
         "android": GITHUB_ROOT / "KeepPace" / "src-tauri" / "gen" / "android" / "app" / "src" / "main" / "res",
     },
+    "keepflow": {
+        "tauri": GITHUB_ROOT / "KeepFlow" / "src-tauri" / "icons",
+    },
 }
 
 

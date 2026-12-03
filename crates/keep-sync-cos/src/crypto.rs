@@ -160,3 +160,40 @@ pub(crate) fn to_share_payload(cfg: &PersistedSyncConfig) -> ShareCodePayload {
         issued_at: now_iso(),
     }
 }
+
+const BLOB_MAGIC: &[u8; 4] = b"KSBL";
+const BLOB_VERSION_V1: u8 = 1;
+
+/// Compact binary AEAD envelope for arbitrary encrypted workspace objects (e.g. session dialogues).
+/// Wire format: `KSBL` (4B) + `version` (1B) + `nonce` (24B) + XChaCha20-Poly1305 ciphertext.
+pub fn encrypt_blob_bytes(sync_key: &[u8; 32], plaintext: &[u8]) -> Result<Vec<u8>, String> {
+    let key = Key::from_slice(sync_key);
+    let cipher = XChaCha20Poly1305::new(key);
+    let mut nonce = [0_u8; 24];
+    OsRng.fill_bytes(&mut nonce);
+    let encrypted = cipher
+        .encrypt(XNonce::from_slice(&nonce), plaintext)
+        .map_err(|e| format!("加密远端对象失败: {e}"))?;
+    let mut out = Vec::with_capacity(4 + 1 + 24 + encrypted.len());
+    out.extend_from_slice(BLOB_MAGIC);
+    out.push(BLOB_VERSION_V1);
+    out.extend_from_slice(&nonce);
+    out.extend_from_slice(&encrypted);
+    Ok(out)
+}
+
+pub fn decrypt_blob_bytes(sync_key: &[u8; 32], raw: &[u8]) -> Result<Vec<u8>, String> {
+    if raw.len() <= 29 || &raw[..4] != BLOB_MAGIC {
+        return Err("远端加密对象格式不合法或已损坏".to_string());
+    }
+    if raw[4] != BLOB_VERSION_V1 {
+        return Err(format!("不支持的远端加密对象版本: {}", raw[4]));
+    }
+    let nonce = &raw[5..29];
+    let ciphertext = &raw[29..];
+    let key = Key::from_slice(sync_key);
+    let cipher = XChaCha20Poly1305::new(key);
+    cipher
+        .decrypt(XNonce::from_slice(nonce), ciphertext)
+        .map_err(|_| "解密远端对象失败：同步密码可能不匹配或对象已损坏".to_string())
+}

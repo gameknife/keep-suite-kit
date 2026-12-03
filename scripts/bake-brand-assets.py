@@ -58,12 +58,17 @@ PALETTES = {
         "light": {"g1": (77, 141, 96), "g2": (50, 102, 68), "en": (50, 102, 68)},
         "dark": {"g1": (121, 184, 134), "g2": (78, 140, 96), "en": (158, 212, 169)},
     },
+    "warm": {
+        "light": {"g1": (168, 110, 56), "g2": (122, 72, 28), "en": (138, 85, 38)},
+        "dark": {"g1": (220, 185, 140), "g2": (168, 114, 62), "en": (230, 201, 161)},
+    },
 }
 
 APPS = [
     {"id": "keepdesk", "cn": "知序", "en": "KeepDesk", "default_palette": "cobalt"},
     {"id": "keepwise", "cn": "知衡", "en": "KeepWise", "default_palette": "emerald"},
     {"id": "keeppace", "cn": "知律", "en": "KeepPace", "default_palette": "sage"},
+    {"id": "keepflow", "cn": "知脉", "en": "KeepFlow", "default_palette": "warm"},
 ]
 
 
@@ -85,6 +90,33 @@ def _arc(cx: float, cy: float, r: float, a0: float, a1: float, n: int = 48) -> l
         (cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n)))
         for i in range(n + 1)
     ]
+
+
+def _cubic(
+    p0: tuple[float, float],
+    p1: tuple[float, float],
+    p2: tuple[float, float],
+    p3: tuple[float, float],
+    n: int = 36,
+) -> list[tuple[float, float]]:
+    pts = []
+    for i in range(n + 1):
+        t = i / n
+        mt = 1.0 - t
+        x = (mt**3) * p0[0] + 3 * (mt**2) * t * p1[0] + 3 * mt * (t**2) * p2[0] + (t**3) * p3[0]
+        y = (mt**3) * p0[1] + 3 * (mt**2) * t * p1[1] + 3 * mt * (t**2) * p2[1] + (t**3) * p3[1]
+        pts.append((x, y))
+    return pts
+
+
+# 知脉 KeepFlow「双脉汇流」：24 网格，与 BrandLockup.tsx SVG 一一对应
+KEEPFLOW_GLYPH = [
+    ("s", _arc(6.6, 5.4, 2.4, 0, 360)),
+    ("s", _arc(6.6, 18.6, 2.4, 0, 360)),
+    ("s", _arc(17.4, 7.4, 2.4, 0, 360)),
+    ("s", [(6.6, 7.8), (6.6, 16.2)]),
+    ("s", _cubic((17.4, 9.8), (17.4, 14.4), (10.6, 12.7), (6.6, 15.8))),
+]
 
 
 # 知衡 KeepWise「支点天平」：24 网格，与 packages/ui BrandLockup 的 SVG 字形一一对应
@@ -167,6 +199,8 @@ def draw_squircle_icon(app_id: str, size: int, g1: tuple[int, int, int], g2: tup
     elif app_id == "keepwise":
         # 描边 2.3/24 ≈ KeepDesk 烘焙线宽 (0.056 × 画布)
         draw_stroke_glyph(draw, KEEPWISE_GLYPH, pad, pad, inner, 2.3, white)
+    elif app_id == "keepflow":
+        draw_stroke_glyph(draw, KEEPFLOW_GLYPH, pad, pad, inner, 2.3, white)
     else:
         pts = [
             (0.02, 0.54),

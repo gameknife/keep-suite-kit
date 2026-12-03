@@ -223,3 +223,15 @@ fn stale_disk_syncing_flag_is_auto_healed_on_status() {
 
     let _ = fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn encrypted_blob_roundtrip_and_wrong_key_rejected() {
+    let key = [19_u8; 32];
+    let other_key = [20_u8; 32];
+    let payload = b"hello keepflow encrypted dialogue";
+    let enc = encrypt_blob_bytes(&key, payload).expect("encrypt blob");
+    assert_eq!(&enc[..4], b"KSBL");
+    let dec = decrypt_blob_bytes(&key, &enc).expect("decrypt blob");
+    assert_eq!(dec, payload);
+    assert!(decrypt_blob_bytes(&other_key, &enc).is_err());
+}

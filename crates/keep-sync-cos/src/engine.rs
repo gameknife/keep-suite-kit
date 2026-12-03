@@ -496,4 +496,98 @@ impl<A: SyncPayloadAdapter> SyncEngine<A> {
         let status = compose_status(Some(&cfg), Some(&state));
         Ok(SyncAutoPolicyResult { status })
     }
+
+    pub fn is_configured(&self) -> bool {
+        load_sync_config(&self.adapter)
+            .ok()
+            .flatten()
+            .is_some()
+    }
+
+    fn resolve_blob_object_key(&self, cfg: &PersistedSyncConfig, relative_key: &str) -> Result<String, String> {
+        let clean = relative_key.trim().trim_start_matches('/');
+        if clean.is_empty() || clean.contains("..") {
+            return Err("非法对象路径".to_string());
+        }
+        Ok(format!("{}/{}", workspace_root_prefix(self.profile, cfg), clean))
+    }
+
+    pub fn put_encrypted_blob(&self, relative_key: &str, plaintext: &[u8]) -> Result<(), String> {
+        let cfg = load_sync_config(&self.adapter)?.ok_or_else(|| "尚未配置同步".to_string())?;
+        let sync_key = get_sync_key_bytes(&cfg)?;
+        let object_key = self.resolve_blob_object_key(&cfg, relative_key)?;
+        let encrypted = encrypt_blob_bytes(&sync_key, plaintext)?;
+        let client = S3Client::new(&cfg)?;
+        client.put_object(&object_key, &encrypted, Some("application/octet-stream"))
+    }
+
+    /// Encrypt and upload a batch of blobs under the workspace prefix using bounded parallelism
+    /// and a shared HTTP keep-alive connection pool. Returns the list of successfully uploaded relative keys.
+    pub fn put_encrypted_blobs_batch(
+        &self,
+        items: &[(String, Vec<u8>)],
+        max_concurrency: usize,
+    ) -> Result<(Vec<String>, Vec<String>), String> {
+        if items.is_empty() {
+            return Ok((Vec::new(), Vec::new()));
+        }
+        let cfg = load_sync_config(&self.adapter)?.ok_or_else(|| "尚未配置同步".to_string())?;
+        let sync_key = get_sync_key_bytes(&cfg)?;
+        let client = S3Client::new(&cfg)?;
+        let root_prefix = workspace_root_prefix(self.profile, &cfg);
+
+        let workers = max_concurrency.clamp(1, 8).min(items.len());
+        let cursor = std::sync::atomic::AtomicUsize::new(0);
+        let succeeded = Mutex::new(Vec::<String>::new());
+        let errors = Mutex::new(Vec::<String>::new());
+
+        std::thread::scope(|s| {
+            for _ in 0..workers {
+                s.spawn(|| loop {
+                    let idx = cursor.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    if idx >= items.len() {
+                        break;
+                    }
+                    let (ref rel_key, ref plain) = items[idx];
+                    let clean = rel_key.trim().trim_start_matches('/');
+                    if clean.is_empty() || clean.contains("..") {
+                        continue;
+                    }
+                    let obj_key = format!("{root_prefix}/{clean}");
+                    match encrypt_blob_bytes(&sync_key, plain).and_then(|enc| {
+                        client.put_object(&obj_key, &enc, Some("application/octet-stream"))
+                    }) {
+                        Ok(()) => {
+                            if let Ok(mut g) = succeeded.lock() {
+                                g.push(rel_key.clone());
+                            }
+                        }
+                        Err(e) => {
+                            if let Ok(mut g) = errors.lock() {
+                                if g.len() < 10 {
+                                    g.push(format!("{rel_key}: {e}"));
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+
+        let ok_keys = succeeded.into_inner().unwrap_or_default();
+        let err_list = errors.into_inner().unwrap_or_default();
+        Ok((ok_keys, err_list))
+    }
+
+    pub fn get_encrypted_blob(&self, relative_key: &str) -> Result<Option<Vec<u8>>, String> {
+        let cfg = load_sync_config(&self.adapter)?.ok_or_else(|| "尚未配置同步".to_string())?;
+        let sync_key = get_sync_key_bytes(&cfg)?;
+        let object_key = self.resolve_blob_object_key(&cfg, relative_key)?;
+        let client = S3Client::new(&cfg)?;
+        let Some(raw) = client.get_object_optional(&object_key)? else {
+            return Ok(None);
+        };
+        let plain = decrypt_blob_bytes(&sync_key, &raw)?;
+        Ok(Some(plain))
+    }
 }

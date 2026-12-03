@@ -4,8 +4,10 @@ import keepwiseLight from "../assets/wordmark_keepwise_light.svg";
 import keepwiseDark from "../assets/wordmark_keepwise_dark.svg";
 import keeppaceLight from "../assets/wordmark_keeppace_light.svg";
 import keeppaceDark from "../assets/wordmark_keeppace_dark.svg";
+import keepflowLight from "../assets/wordmark_keepflow_light.svg";
+import keepflowDark from "../assets/wordmark_keepflow_dark.svg";
 
-export type KeepAppId = "keepdesk" | "keepwise" | "keeppace";
+export type KeepAppId = "keepdesk" | "keepwise" | "keeppace" | "keepflow";
 export type SuitePaletteId = "cobalt" | "emerald" | "sage" | "warm";
 export type ResolvedTheme = "light" | "dark";
 
@@ -63,12 +65,26 @@ export const SUITE_APPS: Record<KeepAppId, KeepAppMeta> = {
     supportsMobile: true,
     tagline: "守心律 · 循节律",
   },
+  keepflow: {
+    id: "keepflow",
+    cnName: "知脉",
+    enName: "KeepFlow",
+    fullName: "知脉 · KeepFlow",
+    defaultPalette: "warm",
+    identifier: "com.gameknife.keepflow",
+    executableName: "KeepFlow.exe",
+    cosPrefix: "keepflow-sync",
+    shareCodePrefix: "kflsync1_",
+    supportsMobile: false,
+    tagline: "通代码之脉 · 续思维之流",
+  },
 };
 
 export const WORDMARK_ASSETS: Record<KeepAppId, Record<ResolvedTheme, string>> = {
   keepdesk: { light: keepdeskLight, dark: keepdeskDark },
   keepwise: { light: keepwiseLight, dark: keepwiseDark },
   keeppace: { light: keeppaceLight, dark: keeppaceDark },
+  keepflow: { light: keepflowLight, dark: keepflowDark },
 };
 
 export function getWordmarkSrc(appId: KeepAppId, theme: ResolvedTheme): string {

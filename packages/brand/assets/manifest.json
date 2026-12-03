@@ -25,6 +25,14 @@
     "keeppace_dark": {
       "file": "wordmark_keeppace_dark.svg",
       "bytes": 7317
+    },
+    "keepflow_light": {
+      "file": "wordmark_keepflow_light.svg",
+      "bytes": 6358
+    },
+    "keepflow_dark": {
+      "file": "wordmark_keepflow_dark.svg",
+      "bytes": 6375
     }
   },
   "icons": {
@@ -33,6 +41,8 @@
     "keepwise_light": "icon_keepwise_light.png",
     "keepwise_dark": "icon_keepwise_dark.png",
     "keeppace_light": "icon_keeppace_light.png",
-    "keeppace_dark": "icon_keeppace_dark.png"
+    "keeppace_dark": "icon_keeppace_dark.png",
+    "keepflow_light": "icon_keepflow_light.png",
+    "keepflow_dark": "icon_keepflow_dark.png"
   }
 }

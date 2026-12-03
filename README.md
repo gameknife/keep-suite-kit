@@ -1,6 +1,6 @@
 # 知系 · Keep Suite Kit (`keep-suite-kit`)
 
-共享前端包与 Rust Crates，统一 **知序 `KeepDesk`**、**知衡 `KeepWise`** 与 **知律 `KeepPace`** 的视觉基因、品牌固化资产、窗口外壳与 COS 端到端加密同步引擎。
+共享前端包与 Rust Crates，统一 **知序 `KeepDesk`**、**知衡 `KeepWise`**、**知律 `KeepPace`** 与 **知脉 `KeepFlow`** 的视觉基因、品牌固化资产、窗口外壳与 COS 端到端加密同步引擎。
 
 ## 套件映射
 
@@ -9,6 +9,7 @@
 | **知序 KeepDesk** | 极光蓝调 (`cobalt`) | 纯桌面 App (Win/macOS/Linux) | `keepdesk-sync/{ws}` (`kdsksync1_`) | [gameknife/KeepDesk](https://github.com/gameknife/KeepDesk) |
 | **知衡 KeepWise** | 翡翠私行 (`emerald`) | 桌面 App + Android | `keepwise-sync/{ws}` (`kwsync2_`) | [gameknife/KeepWise](https://github.com/gameknife/KeepWise) |
 | **知律 KeepPace** | 森系苔绿 (`sage`) | 桌面 App + Android | `keeppace-sync/{ws}` (`kpcsync1_`) | [gameknife/KeepPace](https://github.com/gameknife/KeepPace) |
+| **知脉 KeepFlow** | 晨曦暖金 (`warm`) | 纯桌面 App (Win/macOS/Linux) | `keepflow-sync/{ws}` (`kflsync1_`) | [gameknife/KeepFlow](https://github.com/gameknife/KeepFlow) |
 
 ## 目录结构
 
